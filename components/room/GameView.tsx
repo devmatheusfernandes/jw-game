@@ -53,12 +53,15 @@ export function GameView({
   }, [timeLeft, room.isShowingResults, play, room.settings.mode]);
 
   const handleAnswer = (val: string | boolean) => {
+    if (currentPlayer?.currentAnswer === val) return;
     play('click');
     onAnswer(val);
   };
 
   const showNextButton = isHost && (allAnswered || isTimeUp || room.isShowingResults);
-  const areOptionsDisabled = (currentPlayer?.currentAnswer !== undefined && currentPlayer?.currentAnswer !== null) || isTimeUp || room.isShowingResults;
+  // A resposta pode ser trocada até o tempo acabar ou o host revelar o resultado
+  const hasAnswered = currentPlayer?.currentAnswer !== undefined && currentPlayer?.currentAnswer !== null;
+  const areOptionsDisabled = isTimeUp || !!room.isShowingResults;
   
   // Calcula porcentagem do tempo para a barra de progresso
   const timePercentage = room.settings.timeLimitPerQuestion && timeLeft !== null 
@@ -131,7 +134,7 @@ export function GameView({
                     else stateStyle = "bg-zinc-100 dark:bg-zinc-800 border-transparent opacity-40";
                 } else if (isSelected) {
                     stateStyle = "bg-blue-600 text-white border-blue-700 shadow-lg shadow-blue-600/20 ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-zinc-950 scale-[1.02]";
-                } else if (areOptionsDisabled) {
+                } else if (areOptionsDisabled && !isSelected) {
                     stateStyle = "bg-zinc-100 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 opacity-50 cursor-not-allowed";
                 }
 
@@ -200,9 +203,10 @@ export function GameView({
                         : "Ver Resultados"} <Play className="w-4 h-4 fill-current" />
                 </motion.button>
             )}
-            {!isHost && !room.isShowingResults && currentPlayer?.currentAnswer && (
-                 <span className="text-sm font-medium text-zinc-500 animate-pulse">
+            {!isHost && !room.isShowingResults && hasAnswered && (
+                 <span className="text-sm font-medium text-zinc-500 text-center">
                     {allAnswered ? 'Esperando host mostrar resultados' : 'Aguardando outros jogadores...'}
+                    <span className="block text-xs text-zinc-400">Toque em outra opção para mudar sua resposta</span>
                  </span>
             )}
 

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
+import { isDuplicate } from "@/lib/dedupe";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const MAX_TEXT_CHARS = 60_000;
 const MAX_PDF_BYTES = 4 * 1024 * 1024; // limite seguro p/ body de funções serverless
-const MAX_QUESTIONS = 30;
+const MAX_QUESTIONS = 60;
 const RATE_LIMIT = 10; // gerações por usuário por hora
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 
@@ -96,6 +97,15 @@ export async function POST(req: Request) {
   );
   const mix = String(form.get("mix") || "mixed"); // mixed | multiple_choice | true_false
 
+  let existing: string[] = [];
+  try {
+    const parsed = JSON.parse(String(form.get("existing") || "[]"));
+    if (Array.isArray(parsed))
+      existing = parsed.slice(0, 300).map((t) => String(t).slice(0, 300));
+  } catch {
+    /* ignora */
+  }
+
   const parts: any[] = [];
 
   if (file instanceof File && file.size > 0) {
@@ -139,94 +149,139 @@ Regras:
 - "multiple_choice": exatamente 4 opções em "options", plausíveis e distintas; "correctAnswer" deve ser idêntico a uma das opções.
 - "true_false": não inclua "options"; "correctAnswer" deve ser "true" ou "false".
 - Varie a posição da resposta correta e a dificuldade; evite perguntas ambíguas ou repetidas.
-- "source": cite brevemente o trecho ou seção do conteúdo que comprova a resposta.`,
+${
+    existing.length
+      ? `- NÃO repita nem reformule perguntas já existentes no deck, listadas abaixo. Crie perguntas sobre outros pontos do conteúdo:\n${existing
+          .map((t) => `  * ${t}`)
+          .join("\n")}\n`
+      : ""
+  }- "source": cite brevemente o trecho ou seção do conteúdo que comprova a resposta.`,
   });
 
-  let geminiRes: Response;
-  try {
-    geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${
-        process.env.GEMINI_MODEL || "gemini-2.5-flash"
-      }:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema,
-            temperature: 0.6,
-          },
-        }),
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const generationConfig: any = {
+    responseMimeType: "application/json",
+    responseSchema,
+    temperature: 0.6,
+    maxOutputTokens: 60000,
+  };
+  // Desliga o "thinking" nos modelos flash: bem mais rápido para esta tarefa.
+  if (model.includes("flash")) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (obj: unknown) =>
+        controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+      const fail = (error: string) => {
+        send({ type: "error", error });
+        controller.close();
+      };
+
+      try {
+        send({ type: "status", stage: "reading", done: 0, total: count });
+
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
+          }
+        );
+
+        if (!geminiRes.ok || !geminiRes.body) {
+          console.error("Gemini error", geminiRes.status, await geminiRes.text());
+          return fail("O serviço de IA retornou um erro. Tente novamente.");
+        }
+
+        const reader = geminiRes.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let acc = "";
+        let lastDone = -1;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            try {
+              const chunk = JSON.parse(line.slice(5).trim());
+              acc += chunk.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+            } catch {
+              /* chunk parcial: ignora */
+            }
+          }
+          const generated = Math.min((acc.match(/"correctAnswer"/g) || []).length, count);
+          if (generated !== lastDone) {
+            lastDone = generated;
+            send({ type: "status", stage: "generating", done: generated, total: count });
+          }
+        }
+
+        let raw: any[];
+        try {
+          raw = JSON.parse(acc || "[]");
+        } catch {
+          return fail("Resposta da IA incompleta. Tente com menos perguntas.");
+        }
+
+        const accepted: NonNullable<ReturnType<typeof normalize>>[] = [];
+        let skipped = 0;
+        for (const q of (Array.isArray(raw) ? raw : []).map(normalize)) {
+          if (!q) continue;
+          if (isDuplicate(q.text, [...existing, ...accepted.map((a) => a.text)])) {
+            skipped++;
+            continue;
+          }
+          accepted.push(q);
+        }
+        const questions = accepted.slice(0, count);
+
+        if (questions.length === 0) {
+          return fail("A IA não conseguiu gerar perguntas válidas. Tente outro conteúdo.");
+        }
+
+        send({ type: "done", questions, skipped });
+        controller.close();
+      } catch (e) {
+        console.error("Gemini stream error", e);
+        fail("Falha ao contatar o serviço de IA.");
       }
-    );
-  } catch (e) {
-    console.error("Gemini fetch error", e);
-    return NextResponse.json(
-      { error: "Falha ao contatar o serviço de IA." },
-      { status: 502 }
-    );
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+function normalize(q: any) {
+  if (!q?.text) return null;
+  if (q.type === "true_false") {
+    const v = String(q.correctAnswer).toLowerCase();
+    if (v !== "true" && v !== "false") return null;
+    return {
+      text: String(q.text),
+      type: "true_false" as const,
+      correctAnswer: v === "true",
+      source: q.source ? String(q.source) : undefined,
+    };
   }
-
-  if (!geminiRes.ok) {
-    console.error("Gemini error", geminiRes.status, await geminiRes.text());
-    return NextResponse.json(
-      { error: "O serviço de IA retornou um erro. Tente novamente." },
-      { status: 502 }
-    );
+  if (q.type === "multiple_choice") {
+    const options = Array.isArray(q.options) ? q.options.map(String) : [];
+    if (options.length !== 4 || !options.includes(String(q.correctAnswer))) return null;
+    return {
+      text: String(q.text),
+      type: "multiple_choice" as const,
+      options,
+      correctAnswer: String(q.correctAnswer),
+      source: q.source ? String(q.source) : undefined,
+    };
   }
-
-  let raw: any[];
-  try {
-    const data = await geminiRes.json();
-    raw = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text ?? "[]");
-  } catch {
-    return NextResponse.json(
-      { error: "Não foi possível interpretar a resposta da IA." },
-      { status: 502 }
-    );
-  }
-
-  // Normaliza e descarta itens inválidos
-  const questions = (Array.isArray(raw) ? raw : [])
-    .map((q) => {
-      if (!q?.text) return null;
-      if (q.type === "true_false") {
-        const v = String(q.correctAnswer).toLowerCase();
-        if (v !== "true" && v !== "false") return null;
-        return {
-          text: String(q.text),
-          type: "true_false" as const,
-          correctAnswer: v === "true",
-          source: q.source ? String(q.source) : undefined,
-        };
-      }
-      if (q.type === "multiple_choice") {
-        const options = Array.isArray(q.options) ? q.options.map(String) : [];
-        if (options.length !== 4 || !options.includes(String(q.correctAnswer)))
-          return null;
-        return {
-          text: String(q.text),
-          type: "multiple_choice" as const,
-          options,
-          correctAnswer: String(q.correctAnswer),
-          source: q.source ? String(q.source) : undefined,
-        };
-      }
-      return null;
-    })
-    .filter(Boolean);
-
-  if (questions.length === 0) {
-    return NextResponse.json(
-      { error: "A IA não conseguiu gerar perguntas válidas. Tente outro conteúdo." },
-      { status: 422 }
-    );
-  }
-
-  return NextResponse.json({ questions });
+  return null;
 }

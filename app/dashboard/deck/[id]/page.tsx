@@ -628,6 +628,7 @@ export default function DeckEditor() {
       </div>
 
       <AiQuizModal
+        existing={questions.map((q) => q.text)}
         open={isAiModalOpen}
         onClose={() => setIsAiModalOpen(false)}
         onAdd={(qs) => setQuestions((prev) => [...prev, ...qs])}

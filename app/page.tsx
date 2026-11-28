@@ -35,7 +35,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-br from-indigo-50 via-white to-blue-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-blue-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex flex-col items-center justify-center p-4 relative overflow-hidden">
       
       {/* Background Decor */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-400/10 rounded-full blur-[100px] pointer-events-none" />
@@ -79,23 +79,29 @@ export default function Home() {
         )}
       </header>
 
-      <main className="w-full max-w-md space-y-6 z-10 pt-10">
+      <main className={cn(
+        "w-full space-y-6 z-10 pt-10 transition-[max-width] duration-300",
+        "lg:flex lg:flex-col lg:h-full lg:space-y-3 lg:pt-14 lg:pb-9",
+        activeTab === 'create' ? "max-w-md lg:max-w-4xl xl:max-w-6xl" : "max-w-md"
+      )}>
         
         {/* Title Section */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center space-y-2"
+          className="text-center space-y-2 lg:space-y-0 lg:flex lg:items-center lg:justify-center lg:gap-3 lg:shrink-0"
         >
-          <div className="inline-flex items-center justify-center p-3 bg-blue-600 rounded-2xl shadow-lg shadow-blue-600/20 mb-2">
-            <Gamepad2 className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center p-3 lg:p-2 bg-blue-600 rounded-2xl shadow-lg shadow-blue-600/20 mb-2 lg:mb-0">
+            <Gamepad2 className="w-8 h-8 lg:w-6 lg:h-6 text-white" />
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-            JW <span className="text-blue-600 dark:text-blue-400">GAME</span>
-          </h1>
-          <p className="text-zinc-500 dark:text-zinc-400 text-sm font-medium">
-            Teste seu estudo pessoal
-          </p>
+          <div className="lg:text-left">
+            <h1 className="text-4xl lg:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+              JW <span className="text-blue-600 dark:text-blue-400">GAME</span>
+            </h1>
+            <p className="text-zinc-500 dark:text-zinc-400 text-sm lg:text-xs font-medium">
+              Teste seu estudo pessoal
+            </p>
+          </div>
         </motion.div>
 
         {/* Saved Session Alert */}
@@ -106,10 +112,10 @@ export default function Home() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="mb-12 bg-white dark:bg-zinc-900/90 backdrop-blur-xl rounded-3xl shadow-xl border border-zinc-200/60 dark:border-zinc-800 overflow-hidden ring-1 ring-zinc-900/5"
+          className="mb-12 lg:mb-0 lg:flex lg:flex-col lg:flex-1 lg:min-h-0 bg-white dark:bg-zinc-900/90 backdrop-blur-xl rounded-3xl shadow-xl border border-zinc-200/60 dark:border-zinc-800 overflow-hidden ring-1 ring-zinc-900/5"
         >
           {/* Custom Tabs */}
-          <div className="flex p-2 gap-2 bg-zinc-50/50 dark:bg-zinc-950/50 border-b border-zinc-100 dark:border-zinc-800/50">
+          <div className="flex p-2 gap-2 lg:shrink-0 bg-zinc-50/50 dark:bg-zinc-950/50 border-b border-zinc-100 dark:border-zinc-800/50">
             {(['join', 'create'] as const).map((tab) => (
               <button
                 key={tab}
@@ -134,7 +140,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="p-6">
+          <div className="p-6 lg:p-5 lg:flex lg:flex-col lg:flex-1 lg:min-h-0">
             <AnimatePresence mode="wait">
               {activeTab === 'join' ? (
                 <JoinGameForm />

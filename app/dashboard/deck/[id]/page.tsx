@@ -13,6 +13,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { AiQuizModal } from "@/components/deck/AiQuizModal";
+import { Sparkles } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function DeckEditor() {
@@ -24,6 +26,7 @@ export default function DeckEditor() {
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [deleteQuestionId, setDeleteQuestionId] = useState<string | null>(null);
 
   // Deck State
@@ -551,6 +554,13 @@ export default function DeckEditor() {
                Lista de Perguntas 
                <span className="text-sm font-bold text-white bg-zinc-400 dark:bg-zinc-700 px-2 py-0.5 rounded-full">{questions.length}</span>
             </h2>
+            <button
+                onClick={() => setIsAiModalOpen(true)}
+                className="flex items-center gap-2 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors text-xs font-bold"
+            >
+                <Sparkles className="w-4 h-4" />
+                Gerar com IA
+            </button>
           </div>
           
           <div className="space-y-3 min-h-[100px]">
@@ -616,6 +626,12 @@ export default function DeckEditor() {
           </div>
         </div>
       </div>
+
+      <AiQuizModal
+        open={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        onAdd={(qs) => setQuestions((prev) => [...prev, ...qs])}
+      />
 
       <AlertDialog open={!!deleteQuestionId} onOpenChange={(open) => !open && setDeleteQuestionId(null)}>
         <AlertDialogContent>

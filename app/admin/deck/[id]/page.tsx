@@ -13,6 +13,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { AiQuizModal } from "@/components/deck/AiQuizModal";
+import { Sparkles } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function AdminDeckEditor() {
@@ -24,6 +26,7 @@ export default function AdminDeckEditor() {
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [deleteQuestionId, setDeleteQuestionId] = useState<string | null>(null);
 
   // Deck State
@@ -631,6 +634,13 @@ export default function AdminDeckEditor() {
                Lista de Perguntas 
                <span className="text-sm font-bold text-white bg-red-400 dark:bg-red-700 px-2 py-0.5 rounded-full">{questions.length}</span>
             </h2>
+            <button
+                onClick={() => setIsAiModalOpen(true)}
+                className="flex items-center gap-2 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors text-xs font-bold"
+            >
+                <Sparkles className="w-4 h-4" />
+                Gerar com IA
+            </button>
             <label className="flex items-center gap-2 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg cursor-pointer transition-colors text-xs font-bold text-zinc-600 dark:text-zinc-300">
                 <Upload className="w-4 h-4" />
                 Importar Arquivo
@@ -713,6 +723,12 @@ export default function AdminDeckEditor() {
           </div>
         </div>
       </div>
+
+      <AiQuizModal
+        open={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        onAdd={(qs) => setQuestions((prev) => [...prev, ...qs])}
+      />
 
       <AlertDialog open={!!deleteQuestionId} onOpenChange={(open) => !open && setDeleteQuestionId(null)}>
         <AlertDialogContent>

@@ -152,10 +152,10 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
 
   // Renderização dos Passos
   return (
-    <div className="w-full flex flex-col h-full min-h-[400px]">
+    <div className="w-full flex flex-col h-full min-h-[400px] lg:min-h-0 lg:flex-1">
       
       {/* Indicador de Progresso Simples */}
-      <div className="flex justify-between mb-6 px-1">
+      <div className="flex justify-between mb-6 lg:mb-3 px-1 lg:shrink-0">
         {[0, 1, 2].map((s) => (
             <div key={s} className="flex flex-col items-center gap-1 w-1/3">
                 <div className={cn(
@@ -175,7 +175,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
       </div>
 
       {/* Conteúdo do Passo (Relativo para animação funcionar) */}
-      <div className="flex-1 relative overflow-hidden">
+      <div className="flex-1 relative overflow-hidden lg:min-h-0">
         <AnimatePresence custom={direction} mode="wait">
           
           {/* PASSO 1: NOME */}
@@ -188,7 +188,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 30 }}
-              className="w-full space-y-4"
+              className="w-full space-y-4 lg:max-w-md lg:mx-auto"
             >
               <div className="text-center space-y-2 mb-8 mt-4">
                 <div className="mx-auto w-fit">
@@ -288,7 +288,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                </div>
 
                 {/* Lista com Scroll Dedicado */}
-                <div className="flex-1 overflow-y-auto pr-1 space-y-2 mt-2 max-h-[300px] sm:max-h-[400px] no-scrollbar">
+                <div className="flex-1 overflow-y-auto pr-1 space-y-2 mt-2 max-h-[300px] sm:max-h-[400px] no-scrollbar lg:max-h-none lg:min-h-0 lg:space-y-0 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-2 lg:auto-rows-min lg:content-start">
                   {(selectedCategory ? categoryFilteredDecks : filteredDecks).map((deck) => (
                     <div
                       key={deck.id}
@@ -297,7 +297,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                         setQuestionCount(deck.questions?.length ?? 0);
                       }}
                       className={cn(
-                        "p-3 rounded-xl border cursor-pointer transition-all text-left relative",
+                        "p-3 lg:p-2.5 rounded-xl border cursor-pointer transition-all text-left relative",
                         selectedDeckId === deck.id
                           ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-900/20 ring-1 ring-indigo-500"
                           : "border-zinc-200 bg-white dark:bg-zinc-800/50 dark:border-zinc-700 hover:border-zinc-300"
@@ -314,7 +314,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                       <p className="text-xs text-zinc-500 line-clamp-1">{deck.description}</p>
                       
                       {/* Tags do Card */}
-                      <div className="mt-2 flex items-center gap-2">
+                      <div className="mt-2 lg:mt-1.5 flex items-center gap-2">
                          <span className="text-[9px] font-bold uppercase bg-green-100 text-green-700 px-1.5 py-0.5 rounded">
                             {deck.questions?.length ?? 0} perguntas
                          </span>
@@ -330,7 +330,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                     </div>
                   ))}
                   {(selectedCategory ? categoryFilteredDecks : filteredDecks).length === 0 && (
-                      <div className="py-8 text-center text-zinc-500 text-sm">Nada encontrado.</div>
+                      <div className="py-8 text-center text-zinc-500 text-sm lg:col-span-full">Nada encontrado.</div>
                   )}
                 </div>
             </motion.div>
@@ -346,10 +346,10 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 30 }}
-              className="w-full space-y-6"
+              className="w-full space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-5 lg:content-start"
             >
-               <div className="text-center space-y-2 mt-4">
-                <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center mx-auto text-indigo-600 dark:text-indigo-400">
+               <div className="text-center space-y-2 mt-4 lg:mt-0 lg:col-span-2">
+                <div className="w-12 h-12 lg:w-10 lg:h-10 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center mx-auto text-indigo-600 dark:text-indigo-400">
                     <Settings2 className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-zinc-900 dark:text-white">Como será o jogo?</h3>
@@ -365,7 +365,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                     type="button"
                     onClick={() => setGameMode("time")}
                     className={cn(
-                      "flex flex-col items-center gap-2 p-3 rounded-xl border text-sm transition-all h-24 justify-center",
+                      "flex flex-col items-center gap-2 p-3 rounded-xl border text-sm transition-all h-24 justify-center lg:h-16",
                       gameMode === "time"
                         ? "border-indigo-500 bg-indigo-50/50 text-indigo-700 dark:bg-indigo-900/20 ring-1 ring-indigo-500"
                         : "border-zinc-200 bg-white dark:bg-zinc-800 hover:bg-zinc-50"
@@ -378,7 +378,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                     type="button"
                     onClick={() => setGameMode("all_answered")}
                     className={cn(
-                      "flex flex-col items-center gap-2 p-3 rounded-xl border text-sm transition-all h-24 justify-center",
+                      "flex flex-col items-center gap-2 p-3 rounded-xl border text-sm transition-all h-24 justify-center lg:h-16",
                       gameMode === "all_answered"
                         ? "border-indigo-500 bg-indigo-50/50 text-indigo-700 dark:bg-indigo-900/20 ring-1 ring-indigo-500"
                         : "border-zinc-200 bg-white dark:bg-zinc-800 hover:bg-zinc-50"
@@ -463,7 +463,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
       </div>
 
       {/* FOOTER DE NAVEGAÇÃO */}
-      <div className="mt-6 flex gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+      <div className="mt-6 lg:mt-3 flex gap-3 pt-4 lg:pt-3 lg:shrink-0 border-t border-zinc-100 dark:border-zinc-800">
         {step > 0 && (
             <button
                 onClick={prevStep}

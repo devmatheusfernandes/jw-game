@@ -8,7 +8,7 @@ import { getDeckById } from "@/lib/decks";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { hostName, settings, deckId } = body;
+    const { hostName, settings, deckId, questionCount } = body;
 
     if (!hostName) {
       return NextResponse.json({ error: "Host name is required" }, { status: 400 });
@@ -30,12 +30,26 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Deck not found" }, { status: 404 });
     }
 
+    // Sorteia N perguntas do deck (mantendo a ordem original entre as sorteadas)
+    let questions = selectedDeck.questions || [];
+    const wanted = Math.floor(Number(questionCount));
+    if (wanted >= 1 && wanted < questions.length) {
+      const picked = new Set<number>();
+      const idx = questions.map((_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      idx.slice(0, wanted).forEach((i) => picked.add(i));
+      questions = questions.filter((_, i) => picked.has(i));
+    }
+
     const newRoom: Room = {
       code: roomCode,
       hostId,
       status: 'waiting',
       players: [hostPlayer],
-      questions: selectedDeck.questions,
+      questions,
       currentQuestionIndex: -1,
       settings: settings || {
         mode: 'time',

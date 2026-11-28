@@ -51,6 +51,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
   const [dynamicScoring, setDynamicScoring] = useState(false);
   const [decks, setDecks] = useState<Deck[]>([]);
   const [selectedDeckId, setSelectedDeckId] = useState("");
+  const [questionCount, setQuestionCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -90,6 +91,9 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
     return filteredDecks.filter(d => (d.categories || []).includes(selectedCategory));
   }, [filteredDecks, selectedCategory]);
 
+  const selectedDeck = decks.find((d) => d.id === selectedDeckId);
+  const totalQuestions = selectedDeck?.questions?.length ?? 0;
+
   // Navegação
   const nextStep = () => {
     if (step === 0 && !hostName.trim()) {
@@ -119,6 +123,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
         body: JSON.stringify({
           hostName,
           deckId: selectedDeckId,
+          questionCount: Math.min(Math.max(questionCount, 1), totalQuestions) || undefined,
           settings: {
             mode: gameMode,
             timeLimitPerQuestion: gameMode === 'all_answered' ? 180 : timeLimit,
@@ -287,7 +292,10 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                   {(selectedCategory ? categoryFilteredDecks : filteredDecks).map((deck) => (
                     <div
                       key={deck.id}
-                      onClick={() => setSelectedDeckId(deck.id)}
+                      onClick={() => {
+                        setSelectedDeckId(deck.id);
+                        setQuestionCount(deck.questions?.length ?? 0);
+                      }}
                       className={cn(
                         "p-3 rounded-xl border cursor-pointer transition-all text-left relative",
                         selectedDeckId === deck.id
@@ -307,6 +315,9 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                       
                       {/* Tags do Card */}
                       <div className="mt-2 flex items-center gap-2">
+                         <span className="text-[9px] font-bold uppercase bg-green-100 text-green-700 px-1.5 py-0.5 rounded">
+                            {deck.questions?.length ?? 0} perguntas
+                         </span>
                          {deck.isGlobal ? (
                             <span className="text-[9px] font-bold uppercase bg-zinc-100 text-zinc-600 px-1.5 py-0.5 rounded">Global</span>
                          ) : (
@@ -378,6 +389,30 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                   </button>
                 </div>
               </div>
+
+              {totalQuestions > 1 && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wider text-zinc-500 ml-1 flex justify-between">
+                    <span>Número de Perguntas: <span className="text-indigo-600">{questionCount} de {totalQuestions}</span></span>
+                    {questionCount < totalQuestions && (
+                      <button type="button" onClick={() => setQuestionCount(totalQuestions)} className="text-indigo-600 normal-case">
+                        Todas
+                      </button>
+                    )}
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max={totalQuestions}
+                    value={questionCount}
+                    onChange={(e) => setQuestionCount(Number(e.target.value))}
+                    className="w-full h-2 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                  />
+                  {questionCount < totalQuestions && (
+                    <p className="text-xs text-zinc-400 px-1">As perguntas serão sorteadas do tema.</p>
+                  )}
+                </div>
+              )}
 
               <AnimatePresence>
                 {gameMode === "time" && (

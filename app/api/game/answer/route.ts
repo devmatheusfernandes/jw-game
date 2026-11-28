@@ -41,12 +41,26 @@ export async function POST(req: Request) {
     const players = [...roomData.players];
     const player = players[playerIndex];
 
-    // Avoid double answering
-    if (player.currentAnswer !== undefined && player.currentAnswer !== null) {
-         return NextResponse.json({ success: true, message: "Already answered" });
+    // Não aceita respostas depois que os resultados foram revelados
+    if (roomData.isShowingResults) {
+      return NextResponse.json({ error: "Results already shown" }, { status: 400 });
     }
 
-    // Record answer
+    // Não aceita respostas depois do tempo (com 3s de tolerância para latência)
+    if (roomData.questionStartTime) {
+      const limitMs = (currentQuestion.timeLimit || roomData.settings.timeLimitPerQuestion || 30) * 1000;
+      if (Date.now() - roomData.questionStartTime > limitMs + 3000) {
+        return NextResponse.json({ error: "Time is up" }, { status: 400 });
+      }
+    }
+
+    // Mesma resposta de novo: nada a fazer
+    if (player.currentAnswer === answer) {
+      return NextResponse.json({ success: true, message: "Unchanged" });
+    }
+
+    // Registra (ou troca) a resposta; vale a última enviada até a revelação
+
     player.currentAnswer = answer;
     player.answerTimestamp = Date.now();
     

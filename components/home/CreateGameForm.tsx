@@ -13,6 +13,8 @@ import { UserAvatar } from "../ui/UserAvatar";
 
 interface CreateGameFormProps {
   userId?: string;
+  /** Modo solo: sem sala nem nome, só escolhe o tema e joga. */
+  solo?: boolean;
 }
 
 // Variantes de animação para transição suave lateral
@@ -36,12 +38,13 @@ const slideVariants = {
   }),
 };
 
-export function CreateGameForm({ userId }: CreateGameFormProps) {
+export function CreateGameForm({ userId, solo = false }: CreateGameFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   
   // Controle dos Passos
-  const [step, setStep] = useState(0);
+  const firstStep = solo ? 1 : 0;
+  const [step, setStep] = useState(firstStep);
   const [direction, setDirection] = useState(0); // Para saber se a animação vai pra esq ou dir
 
   // Form State
@@ -61,9 +64,14 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
     async function loadDecks() {
       const loadedDecks = await getDecks(userId);
       setDecks(loadedDecks);
-      // Não seleciona automaticamente o primeiro para forçar o usuário a escolher
+      // Se o deck escolhido foi apagado, limpa a seleção
+      setSelectedDeckId((cur) => (cur && !loadedDecks.some((d) => d.id === cur) ? "" : cur));
     }
     loadDecks();
+    // Atualiza a lista ao voltar para a aba (ex.: deck apagado/editado em outra aba)
+    const onVisible = () => document.visibilityState === "visible" && loadDecks();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [userId]);
 
   useEffect(() => {
@@ -115,6 +123,16 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
 
   // Envio
   const handleCreate = async () => {
+    if (solo) {
+      const qs = new URLSearchParams({
+        n: String(Math.min(Math.max(questionCount, 1), totalQuestions) || totalQuestions),
+        m: gameMode,
+        t: String(timeLimit),
+        d: dynamicScoring ? "1" : "0",
+      });
+      router.push(`/solo/${selectedDeckId}?${qs.toString()}`);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/room/create", {
@@ -156,8 +174,8 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
       
       {/* Indicador de Progresso Simples */}
       <div className="flex justify-between mb-6 lg:mb-3 px-1 lg:shrink-0">
-        {[0, 1, 2].map((s) => (
-            <div key={s} className="flex flex-col items-center gap-1 w-1/3">
+        {(solo ? [1, 2] : [0, 1, 2]).map((s) => (
+            <div key={s} className={cn("flex flex-col items-center gap-1", solo ? "w-1/2" : "w-1/3")}>
                 <div className={cn(
                     "h-1.5 w-full rounded-full transition-colors duration-300",
                     step >= s ? "bg-indigo-600" : "bg-zinc-200 dark:bg-zinc-700"
@@ -464,7 +482,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
 
       {/* FOOTER DE NAVEGAÇÃO */}
       <div className="mt-6 lg:mt-3 flex gap-3 pt-4 lg:pt-3 lg:shrink-0 border-t border-zinc-100 dark:border-zinc-800">
-        {step > 0 && (
+        {step > firstStep && (
             <button
                 onClick={prevStep}
                 disabled={loading}
@@ -492,7 +510,7 @@ export function CreateGameForm({ userId }: CreateGameFormProps) {
                 disabled={loading}
                 className="flex-1 h-12 flex justify-center items-center gap-2 rounded-xl bg-green-600 text-white font-semibold hover:bg-green-700 active:scale-[0.98] transition-all shadow-lg shadow-green-600/20 disabled:opacity-70"
             >
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Criar Sala"}
+                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : solo ? "Jogar Sozinho" : "Criar Sala"}
             </button>
         )}
       </div>

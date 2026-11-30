@@ -1,89 +1,62 @@
 import { db } from "@/lib/firebase";
 import { Room } from "@/types";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, runTransaction } from "firebase/firestore";
 import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+
+class HttpError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { code, playerId, answer, questionId } = body;
+    const { code, playerId, answer, questionId } = await req.json();
 
     if (!code || !playerId || answer === undefined) {
       return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
     }
 
     const roomRef = doc(db, "rooms", code);
-    const roomSnap = await getDoc(roomRef);
 
-    if (!roomSnap.exists()) {
-      return NextResponse.json({ error: "Room not found" }, { status: 404 });
-    }
+    // Transação: várias respostas simultâneas não se sobrescrevem
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(roomRef);
+      if (!snap.exists()) throw new HttpError(404, "Room not found");
+      const room = snap.data() as Room;
 
-    const roomData = roomSnap.data() as Room;
+      if (room.status !== "playing") throw new HttpError(400, "Game not active");
 
-    // Validate if game is playing
-    if (roomData.status !== 'playing') {
-      return NextResponse.json({ error: "Game not active" }, { status: 400 });
-    }
+      const question = room.questions[room.currentQuestionIndex];
+      if (!question || question.id !== questionId) throw new HttpError(400, "Question expired or invalid");
 
-    const currentQuestion = roomData.questions[roomData.currentQuestionIndex];
-    if (currentQuestion.id !== questionId) {
-        // Late answer or wrong question
-        return NextResponse.json({ error: "Question expired or invalid" }, { status: 400 });
-    }
+      if (room.isShowingResults) throw new HttpError(400, "Results already shown");
 
-    // Find player index
-    const playerIndex = roomData.players.findIndex(p => p.id === playerId);
-    if (playerIndex === -1) {
-      return NextResponse.json({ error: "Player not found" }, { status: 404 });
-    }
-
-    const players = [...roomData.players];
-    const player = players[playerIndex];
-
-    // Não aceita respostas depois que os resultados foram revelados
-    if (roomData.isShowingResults) {
-      return NextResponse.json({ error: "Results already shown" }, { status: 400 });
-    }
-
-    // Não aceita respostas depois do tempo (com 3s de tolerância para latência)
-    if (roomData.questionStartTime) {
-      const limitMs = (currentQuestion.timeLimit || roomData.settings.timeLimitPerQuestion || 30) * 1000;
-      if (Date.now() - roomData.questionStartTime > limitMs + 3000) {
-        return NextResponse.json({ error: "Time is up" }, { status: 400 });
+      // Depois do tempo (3s de tolerância para latência) não aceita
+      if (room.questionStartTime) {
+        const limitMs = (question.timeLimit || room.settings.timeLimitPerQuestion || 30) * 1000;
+        if (Date.now() - room.questionStartTime > limitMs + 3000) throw new HttpError(400, "Time is up");
       }
-    }
 
-    // Mesma resposta de novo: nada a fazer
-    if (player.currentAnswer === answer) {
-      return NextResponse.json({ success: true, message: "Unchanged" });
-    }
+      const idx = room.players.findIndex((p) => p.id === playerId);
+      if (idx === -1) throw new HttpError(404, "Player not found");
 
-    // Registra (ou troca) a resposta; vale a última enviada até a revelação
+      // A resposta confirmada é definitiva
+      const current = room.players[idx].currentAnswer;
+      if (current !== undefined && current !== null) return;
 
-    player.currentAnswer = answer;
-    player.answerTimestamp = Date.now();
-    
-    // Check correctness (simple check, ideally do this on "reveal" or accumulate score)
-    // For now, let's just store the answer. Scoring happens at the end of question time or when all answer.
-    
-    // Update players array
-    players[playerIndex] = player;
-
-    await updateDoc(roomRef, {
-      players: players
+      const players = [...room.players];
+      players[idx] = { ...players[idx], currentAnswer: answer, answerTimestamp: Date.now() };
+      tx.update(roomRef, { players });
     });
-
-    // Check if all players answered
-    const allAnswered = players.every(p => p.currentAnswer !== undefined && p.currentAnswer !== null);
-    
-    if (allAnswered && roomData.settings.mode === 'all_answered') {
-        // Trigger next step logic here or let client/host trigger "Reveal"
-        // For simplicity, we just save state.
-    }
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    if (error instanceof HttpError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error("Error submitting answer:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }

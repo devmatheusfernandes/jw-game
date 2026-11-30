@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { LobbyView } from "@/components/room/LobbyView";
 import { GameView } from "@/components/room/GameView";
 import { ResultsView } from "@/components/room/ResultsView";
+import { JoinPrompt } from "@/components/room/JoinPrompt";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,7 +35,7 @@ export default function RoomPage() {
   const { room, loading, error } = useRoom(code);
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [playerName, setPlayerName] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [identityLoaded, setIdentityLoaded] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const { play } = useSound();
   const prevStatusRef = useRef<string | null>(null);
@@ -50,30 +51,30 @@ export default function RoomPage() {
   }, [room?.status, play]);
 
   useEffect(() => {
-    const storedId = localStorage.getItem("jw-game-player-id");
-    const storedName = localStorage.getItem("jw-game-player-name");
-    if (!storedId) {
-      router.push("/");
-    } else {
-      setPlayerId(storedId);
-      setPlayerName(storedName);
-    }
-  }, [router]);
+    // Quem abre o link direto sem ter entrado vê o formulário de apelido (JoinPrompt)
+    setPlayerId(localStorage.getItem("jw-game-player-id"));
+    setPlayerName(localStorage.getItem("jw-game-player-name"));
+    setIdentityLoaded(true);
+  }, []);
 
-  // Timer Logic
+  // Timer Logic: calcula já na troca de pergunta (evita valor antigo bloqueando as opções)
   useEffect(() => {
     if (room?.status === 'playing' && room.questionStartTime && room.settings.timeLimitPerQuestion && !room.isShowingResults) {
-      const interval = setInterval(() => {
-        const elapsed = (Date.now() - room.questionStartTime!) / 1000;
-        const remaining = Math.max(0, Math.ceil(room.settings.timeLimitPerQuestion - elapsed));
+      const limit = room.settings.timeLimitPerQuestion;
+      const start = room.questionStartTime;
+      const tick = () => {
+        const elapsed = (Date.now() - start) / 1000;
+        const remaining = Math.max(0, Math.ceil(limit - elapsed));
         setTimeLeft(remaining);
-
-        if (remaining === 0) {
-          clearInterval(interval);
-        }
-      }, 1000);
+        return remaining;
+      };
+      if (tick() === 0) return;
+      const interval = setInterval(() => {
+        if (tick() === 0) clearInterval(interval);
+      }, 250);
       return () => clearInterval(interval);
     }
+    setTimeLeft(null);
   }, [room?.status, room?.questionStartTime, room?.settings.timeLimitPerQuestion, room?.isShowingResults]);
 
   const handleStartGame = async () => {
@@ -91,31 +92,33 @@ export default function RoomPage() {
     }
   };
 
-  const handleAnswer = async (answer: string | boolean) => {
-    if (!playerId || !room) return;
-    setSubmitting(true);
+  const handleAnswer = async (answer: string | boolean): Promise<boolean> => {
+    if (!playerId || !room) return false;
     try {
       const currentQ = room.questions[room.currentQuestionIndex];
-      await fetch("/api/game/answer", {
+      const res = await fetch("/api/game/answer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code,
-          playerId,
-          answer,
-          questionId: currentQ.id
-        }),
+        body: JSON.stringify({ code, playerId, answer, questionId: currentQ.id }),
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error === "Time is up" ? "O tempo acabou!" : "Não foi possível enviar a resposta");
+        return false;
+      }
+      return true;
     } catch (err) {
       console.error(err);
       toast.error("Erro ao enviar resposta");
-    } finally {
-      setSubmitting(false);
+      return false;
     }
   };
 
+  const [advancing, setAdvancing] = useState(false);
+
   const handleNextQuestion = async () => {
-    if (!playerId) return;
+    if (!playerId || advancing) return;
+    setAdvancing(true);
     try {
       const res = await fetch("/api/game/next", {
         method: "POST",
@@ -130,6 +133,8 @@ export default function RoomPage() {
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || "Erro ao avançar pergunta");
+    } finally {
+      setAdvancing(false);
     }
   };
 
@@ -148,7 +153,7 @@ export default function RoomPage() {
     }
   };
 
-  if (loading) {
+  if (loading || !identityLoaded) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-zinc-50 dark:bg-zinc-950">
         <div className="flex flex-col items-center gap-4">
@@ -175,6 +180,33 @@ export default function RoomPage() {
 
   const isHost = room.hostId === playerId;
   const currentPlayer = room.players.find(p => p.id === playerId);
+
+  // Abriu o link da sala sem ter entrado (ou com dados de outra sala)
+  if (!currentPlayer) {
+    if (room.status !== 'waiting') {
+      return (
+        <div className="flex min-h-[100dvh] items-center justify-center flex-col gap-4 p-4 text-center bg-zinc-50 dark:bg-zinc-950">
+          <AlertCircle className="w-12 h-12 text-amber-500" />
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
+            {room.status === 'playing' ? 'O jogo já começou' : 'Esta partida já terminou'}
+          </h1>
+          <p className="text-zinc-500 dark:text-zinc-400">Não é possível entrar nesta sala agora.</p>
+          <button onClick={() => router.push("/")} className="px-6 py-3 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl font-medium shadow-sm">
+            Voltar ao Início
+          </button>
+        </div>
+      );
+    }
+    return (
+      <JoinPrompt
+        code={code}
+        onJoined={(id, name) => {
+          setPlayerId(id);
+          setPlayerName(name);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-br from-indigo-50 via-white to-blue-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950 flex flex-col relative overflow-hidden">
@@ -267,6 +299,7 @@ export default function RoomPage() {
                     isHost={isHost}
                     onAnswer={handleAnswer}
                     onNextQuestion={handleNextQuestion}
+                    advancing={advancing}
                 />
             )}
 

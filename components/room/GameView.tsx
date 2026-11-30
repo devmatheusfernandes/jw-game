@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Play, Check, X, XIcon } from "lucide-react";
+import { Play, Loader2 } from "lucide-react";
 import { Room, Player } from "@/types";
 import { cn } from "@/lib/utils";
 import { useSound } from "@/hooks/useSound";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { AnswerOptions, AnswerValue } from "@/components/game/AnswerOptions";
 import { useHaptic } from "@/hooks/useHaptic";
 
 interface GameViewProps {
@@ -13,8 +14,10 @@ interface GameViewProps {
   currentPlayer?: Player;
   timeLeft: number | null;
   isHost: boolean;
-  onAnswer: (answer: string | boolean) => void;
+  /** Resolve false se o servidor recusou a resposta. */
+  onAnswer: (answer: string | boolean) => Promise<boolean>;
   onNextQuestion: () => void;
+  advancing?: boolean;
 }
 
 export function GameView({ 
@@ -23,7 +26,8 @@ export function GameView({
   timeLeft, 
   isHost, 
   onAnswer, 
-  onNextQuestion 
+  onNextQuestion,
+  advancing = false
 }: GameViewProps) {
   const { play } = useSound();
   const { triggerSuccess, triggerError } = useHaptic();
@@ -52,17 +56,49 @@ export function GameView({
     }
   }, [timeLeft, room.isShowingResults, play, room.settings.mode]);
 
-  const handleAnswer = (val: string | boolean) => {
-    if (currentPlayer?.currentAnswer === val) return;
-    play('click');
-    onAnswer(val);
+  const currentQuestion = room.questions[room.currentQuestionIndex];
+  const serverAnswer = currentPlayer?.currentAnswer ?? null;
+
+  // 1º toque marca (só local, instantâneo); 2º toque na mesma opção confirma (definitivo).
+  const [marked, setMarked] = useState<AnswerValue | null>(null);
+  const [confirmedLocal, setConfirmedLocal] = useState<AnswerValue | null>(null);
+  const confirmed: AnswerValue | null = serverAnswer ?? confirmedLocal;
+  const hasAnswered = confirmed !== null;
+
+  // Nova pergunta: limpa marcação local
+  useEffect(() => {
+    setMarked(null);
+    setConfirmedLocal(null);
+  }, [room.currentQuestionIndex, currentQuestion?.id]);
+
+  const confirmAnswer = async (val: AnswerValue) => {
+    setConfirmedLocal(val); // otimista: trava na hora
+    const ok = await onAnswer(val);
+    if (!ok) setConfirmedLocal(null);
+  };
+
+  const handlePick = (val: AnswerValue) => {
+    if (hasAnswered) return;
+    if (marked === val) {
+      play('pop');
+      confirmAnswer(val);
+    } else {
+      play('click');
+      setMarked(val);
+    }
   };
 
   const showNextButton = isHost && (allAnswered || isTimeUp || room.isShowingResults);
-  // A resposta pode ser trocada até o tempo acabar ou o host revelar o resultado
-  const hasAnswered = currentPlayer?.currentAnswer !== undefined && currentPlayer?.currentAnswer !== null;
   const areOptionsDisabled = isTimeUp || !!room.isShowingResults;
-  
+
+  // Tempo acabou com uma opção marcada mas não confirmada: confirma automaticamente
+  useEffect(() => {
+    if (isTimeUp && !room.isShowingResults && marked !== null && !hasAnswered) {
+      confirmAnswer(marked);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTimeUp]);
+
   // Calcula porcentagem do tempo para a barra de progresso
   const timePercentage = room.settings.timeLimitPerQuestion && timeLeft !== null 
     ? (timeLeft / room.settings.timeLimitPerQuestion) * 100 
@@ -117,74 +153,21 @@ export function GameView({
         </div>
 
         {/* Options Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-4">
-            {(room.questions[room.currentQuestionIndex].type === 'multiple_choice' 
-                ? room.questions[room.currentQuestionIndex].options 
-                : [true, false]
-            )?.map((option, idx) => {
-                const val = option;
-                const isSelected = currentPlayer?.currentAnswer === val;
-                const isCorrect = val === room.questions[room.currentQuestionIndex].correctAnswer;
-                
-                let stateStyle = "bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20";
-                
-                if (room.isShowingResults) {
-                    if (isCorrect) stateStyle = "bg-green-500 text-white border-green-600 shadow-green-500/30 shadow-lg ring-2 ring-green-500 ring-offset-2 dark:ring-offset-zinc-950";
-                    else if (isSelected) stateStyle = "bg-red-500 text-white border-red-600 opacity-60";
-                    else stateStyle = "bg-zinc-100 dark:bg-zinc-800 border-transparent opacity-40";
-                } else if (isSelected) {
-                    stateStyle = "bg-blue-600 text-white border-blue-700 shadow-lg shadow-blue-600/20 ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-zinc-950 scale-[1.02]";
-                } else if (areOptionsDisabled && !isSelected) {
-                    stateStyle = "bg-zinc-100 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 opacity-50 cursor-not-allowed";
-                }
+        <AnswerOptions
+            options={currentQuestion.type === 'multiple_choice' ? (currentQuestion.options ?? []) : [true, false]}
+            marked={marked}
+            confirmed={confirmed}
+            revealed={!!room.isShowingResults}
+            correctAnswer={currentQuestion.correctAnswer}
+            disabled={areOptionsDisabled}
+            onPick={handlePick}
+        />
 
-                // Animation variants based on state
-                let animateProps = {};
-                if (room.isShowingResults) {
-                    if (isCorrect) {
-                        animateProps = { 
-                            scale: [1, 1.02, 1],
-                            transition: { repeat: Infinity, duration: 2, ease: "easeInOut" }
-                        };
-                    } else if (isSelected) {
-                        animateProps = { 
-                            x: [0, -4, 4, -4, 4, 0],
-                            transition: { duration: 0.4 }
-                        };
-                    }
-                }
-
-                return (
-                    <motion.button
-                        key={idx}
-                        onClick={() => handleAnswer(val)}
-                        disabled={areOptionsDisabled}
-                        animate={animateProps}
-                        whileTap={!areOptionsDisabled ? { scale: 0.98 } : {}}
-                        className={cn(
-                            "relative p-4 rounded-2xl border-2 text-left transition-all duration-200 flex items-center justify-between group h-20 sm:h-24",
-                            stateStyle
-                        )}
-                    >
-                        <span className={cn(
-                            "font-semibold text-lg",
-                            (isSelected || (room.isShowingResults && isCorrect)) ? "text-white" : "text-zinc-700 dark:text-zinc-300"
-                        )}>
-                            {String(val) === "true" ? "Verdadeiro" : String(val) === "false" ? "Falso" : val}
-                        </span>
-                        {(isSelected || (room.isShowingResults && isCorrect)) && (
-                            <div className="h-6 w-6 rounded-full bg-white/20 flex items-center justify-center">
-                                {room.isShowingResults && isSelected && !isCorrect ? (
-                                    <XIcon className="w-4 h-4 text-white" />
-                                ) : (
-                                    <Check className="w-4 h-4 text-white" />
-                                )}
-                            </div>
-                        )}
-                    </motion.button>
-                );
-            })}
-        </div>
+        {!room.isShowingResults && !isTimeUp && !hasAnswered && (
+            <p className="text-center text-xs text-zinc-400 -mt-2">
+                Toque para marcar · toque de novo para confirmar
+            </p>
+        )}
 
         {/* Footer Actions */}
         <div className="min-h-[60px] flex items-center justify-center pb-8 flex-col gap-4">
@@ -193,20 +176,22 @@ export function GameView({
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     onClick={onNextQuestion}
+                    disabled={advancing}
                     className={cn(
                         "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-8 py-3 rounded-full font-bold text-white shadow-xl flex items-center gap-2 transition-all hover:scale-105 active:scale-95",
-                        room.isShowingResults ? "bg-green-600 hover:bg-green-700 shadow-green-600/30" : "bg-zinc-800 hover:bg-zinc-900 shadow-zinc-900/30"
+                        room.isShowingResults ? "bg-green-600 hover:bg-green-700 shadow-green-600/30" : "bg-zinc-800 hover:bg-zinc-900 shadow-zinc-900/30",
+                        advancing && "opacity-70 pointer-events-none"
                     )}
                 >
                     {room.isShowingResults 
                         ? (isLastQuestion ? "Ver Ranking Final" : "Próxima Pergunta") 
-                        : "Ver Resultados"} <Play className="w-4 h-4 fill-current" />
+                        : "Ver Resultados"} {advancing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-current" />}
                 </motion.button>
             )}
             {!isHost && !room.isShowingResults && hasAnswered && (
                  <span className="text-sm font-medium text-zinc-500 text-center">
                     {allAnswered ? 'Esperando host mostrar resultados' : 'Aguardando outros jogadores...'}
-                    <span className="block text-xs text-zinc-400">Toque em outra opção para mudar sua resposta</span>
+                    <span className="block text-xs text-zinc-400">Resposta confirmada</span>
                  </span>
             )}
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Copy, Users, Play } from "lucide-react";
+import { Check, Copy, Users, Play, Link2 } from "lucide-react";
 import { Room } from "@/types";
 import { toast } from "sonner";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -21,6 +21,11 @@ export function LobbyView({ room, isHost, onStartGame }: LobbyViewProps) {
     setCopied(true);
     toast.success("Código copiado para a área de transferência!");
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(`${window.location.origin}/room/${room.code}`);
+    toast.success("Link da sala copiado! Quem abrir só precisa digitar o apelido.");
   };
 
   return (
@@ -55,6 +60,13 @@ export function LobbyView({ room, isHost, onStartGame }: LobbyViewProps) {
                 {copied ? "Copiado!" : "Toque para copiar"}
              </div>
         </div>
+
+        <button
+            onClick={copyLink}
+            className="self-center flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-700 active:scale-95 transition"
+        >
+            <Link2 className="w-4 h-4" /> Copiar link da sala
+        </button>
 
         {/* Players Grid */}
         <div className="space-y-3">

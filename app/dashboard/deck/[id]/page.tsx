@@ -33,6 +33,7 @@ export default function DeckEditor() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [deckMeta, setDeckMeta] = useState<{ ownerId?: string; isGlobal?: boolean }>({});
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [categoryInput, setCategoryInput] = useState("");
   const [allCategories, setAllCategories] = useState<Category[]>([]);
@@ -76,6 +77,7 @@ export default function DeckEditor() {
           router.push("/dashboard");
           return;
         }
+        setDeckMeta({ ownerId: deck.ownerId, isGlobal: deck.isGlobal });
         setTitle(deck.title);
         setDescription(deck.description);
         setQuestions(deck.questions);
@@ -184,8 +186,8 @@ export default function DeckEditor() {
         title,
         description,
         questions,
-        ownerId: user.uid,
-        isGlobal: false,
+        ownerId: deckMeta.ownerId ?? user.uid,
+        isGlobal: deckMeta.isGlobal ?? false,
         categories: selectedCategories
       }), isNew ? undefined : deckId);
       toast.success("Deck salvo com sucesso!");

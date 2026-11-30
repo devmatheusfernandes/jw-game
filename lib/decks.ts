@@ -1,6 +1,6 @@
 import { Question } from "@/types";
 import { db } from "./firebase";
-import { collection, getDocs, query, where, addDoc, doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
+import { collection, getDocsFromServer, query, where, addDoc, doc, getDocFromServer, setDoc, deleteDoc } from "firebase/firestore";
 import { removeUndefined } from "./utils";
 
 export interface Deck {
@@ -21,7 +21,7 @@ export async function getDecks(userId?: string): Promise<Deck[]> {
   try {
     // Fetch global decks from Firestore
     const globalQ = query(collection(db, "decks"), where("isGlobal", "==", true));
-    const globalSnapshot = await getDocs(globalQ);
+    const globalSnapshot = await getDocsFromServer(globalQ);
     
     globalSnapshot.forEach((doc) => {
       globalDecks.push({ id: doc.id, ...doc.data() } as Deck);
@@ -30,7 +30,7 @@ export async function getDecks(userId?: string): Promise<Deck[]> {
     // Fetch user decks if logged in
     if (userId) {
       const userQ = query(collection(db, "decks"), where("ownerId", "==", userId));
-      const userSnapshot = await getDocs(userQ);
+      const userSnapshot = await getDocsFromServer(userQ);
       
       userSnapshot.forEach((doc) => {
         userDecks.push({ id: doc.id, ...doc.data() } as Deck);
@@ -48,7 +48,7 @@ export async function getGlobalDecks(): Promise<Deck[]> {
   const decks: Deck[] = [];
   try {
     const globalQ = query(collection(db, "decks"), where("isGlobal", "==", true));
-    const globalSnapshot = await getDocs(globalQ);
+    const globalSnapshot = await getDocsFromServer(globalQ);
     
     globalSnapshot.forEach((doc) => {
       decks.push({ id: doc.id, ...doc.data() } as Deck);
@@ -63,7 +63,7 @@ export async function getUserDecks(userId: string): Promise<Deck[]> {
   const decks: Deck[] = [];
   try {
     const userQ = query(collection(db, "decks"), where("ownerId", "==", userId));
-    const userSnapshot = await getDocs(userQ);
+    const userSnapshot = await getDocsFromServer(userQ);
     
     userSnapshot.forEach((doc) => {
       decks.push({ id: doc.id, ...doc.data() } as Deck);
@@ -78,7 +78,7 @@ export async function getDeckById(deckId: string): Promise<Deck | undefined> {
   // Check Firestore
   try {
     const deckRef = doc(db, "decks", deckId);
-    const deckSnap = await getDoc(deckRef);
+    const deckSnap = await getDocFromServer(deckRef);
     
     if (deckSnap.exists()) {
       return { id: deckSnap.id, ...deckSnap.data() } as Deck;
@@ -92,7 +92,7 @@ export async function getDeckById(deckId: string): Promise<Deck | undefined> {
 
 export async function saveDeck(deck: Omit<Deck, "id">, id?: string): Promise<string> {
   try {
-    const dataToSave = removeUndefined({ ...deck, createdAt: Date.now() });
+    const dataToSave = removeUndefined(id ? { ...deck } : { ...deck, createdAt: Date.now() });
     
     if (id) {
       await setDoc(doc(db, "decks", id), dataToSave, { merge: true });

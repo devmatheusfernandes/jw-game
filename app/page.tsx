@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, LogOut, LayoutDashboard, LogIn, Gamepad2 } from "lucide-react";
+import { Users, User, LogOut, LayoutDashboard, LogIn, Gamepad2 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { SavedSessionAlert } from "@/components/home/SavedSessionAlert";
@@ -15,7 +15,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 export default function Home() {
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState<'create' | 'join'>('join');
+  const [activeTab, setActiveTab] = useState<'create' | 'join' | 'solo'>('join');
   
   const [savedSession, setSavedSession] = useState<{ code: string, name: string } | null>(() => {
     if (typeof window === "undefined") return null;
@@ -82,7 +82,7 @@ export default function Home() {
       <main className={cn(
         "w-full space-y-6 z-10 pt-10 transition-[max-width] duration-300",
         "lg:flex lg:flex-col lg:h-full lg:space-y-3 lg:pt-14 lg:pb-9",
-        activeTab === 'create' ? "max-w-md lg:max-w-4xl xl:max-w-6xl" : "max-w-md"
+        activeTab !== 'join' ? "max-w-md lg:max-w-4xl xl:max-w-6xl" : "max-w-md"
       )}>
         
         {/* Title Section */}
@@ -116,7 +116,7 @@ export default function Home() {
         >
           {/* Custom Tabs */}
           <div className="flex p-2 gap-2 lg:shrink-0 bg-zinc-50/50 dark:bg-zinc-950/50 border-b border-zinc-100 dark:border-zinc-800/50">
-            {(['join', 'create'] as const).map((tab) => (
+            {(['join', 'create', 'solo'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -133,8 +133,8 @@ export default function Home() {
                   />
                 )}
                 <span className="relative z-10 flex items-center justify-center gap-2">
-                  {tab === 'join' ? <Users className="w-4 h-4" /> : <LayoutDashboard className="w-4 h-4" />}
-                  {tab === 'join' ? 'Entrar' : 'Criar Sala'}
+                  {tab === 'join' ? <Users className="w-4 h-4" /> : tab === 'create' ? <LayoutDashboard className="w-4 h-4" /> : <User className="w-4 h-4" />}
+                  {tab === 'join' ? 'Entrar' : tab === 'create' ? 'Criar Sala' : 'Solo'}
                 </span>
               </button>
             ))}
@@ -145,7 +145,7 @@ export default function Home() {
               {activeTab === 'join' ? (
                 <JoinGameForm />
               ) : (
-                <CreateGameForm userId={user?.uid} />
+                <CreateGameForm key={activeTab} userId={user?.uid} solo={activeTab === 'solo'} />
               )}
             </AnimatePresence>
           </div>

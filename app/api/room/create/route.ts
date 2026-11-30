@@ -5,6 +5,8 @@ import { doc, setDoc } from "firebase/firestore";
 import { NextResponse } from "next/server";
 import { getDeckById } from "@/lib/decks";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();

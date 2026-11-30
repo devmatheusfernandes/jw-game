@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useState, useRef, useEffect, ReactNode } from "react";
 
 interface SoundContextType {
   isMuted: boolean;
@@ -38,14 +38,33 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("jw-game-volume", String(v));
   };
 
+  // Áudios pré-carregados: tocar não precisa baixar o arquivo de novo a cada clique
+  const cache = useRef<Map<string, HTMLAudioElement>>(new Map());
+
+  useEffect(() => {
+    const paths = ["click", "pop", "correct", "wrong", "countdown", "start", "victory"].map(
+      (n) => `/sounds/${n}.mp3`
+    );
+    paths.forEach((p) => {
+      const a = new Audio(p);
+      a.preload = "auto";
+      cache.current.set(p, a);
+    });
+  }, []);
+
   const play = (soundPath: string) => {
     if (isMuted) return;
 
     try {
-      const audio = new Audio(soundPath);
+      let base = cache.current.get(soundPath);
+      if (!base) {
+        base = new Audio(soundPath);
+        cache.current.set(soundPath, base);
+      }
+      // cloneNode permite sons sobrepostos sem novo download
+      const audio = base.cloneNode(true) as HTMLAudioElement;
       audio.volume = volume;
       audio.play().catch((e) => {
-        // Ignora erros de autoplay bloqueado ou arquivo não encontrado para não quebrar a UI
         console.warn("Erro ao reproduzir som:", soundPath, e);
       });
     } catch (e) {

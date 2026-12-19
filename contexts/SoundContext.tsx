@@ -65,6 +65,8 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       const audio = base.cloneNode(true) as HTMLAudioElement;
       audio.volume = volume;
       audio.play().catch((e) => {
+        // Autoplay bloqueado (sem interação do usuário ainda) é esperado: ignora em silêncio
+        if (e?.name === "NotAllowedError") return;
         console.warn("Erro ao reproduzir som:", soundPath, e);
       });
     } catch (e) {

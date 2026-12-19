@@ -5,7 +5,9 @@ export const useHaptic = () => {
   const { isEnabled } = useHapticContext();
 
   const vibrate = useCallback((pattern: number | number[] = 200) => {
-    if (isEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
+    // Chrome bloqueia vibrate antes de qualquer toque do usuário na página
+    const activated = typeof navigator !== 'undefined' && (navigator.userActivation?.hasBeenActive ?? true);
+    if (isEnabled && activated && navigator.vibrate) {
       navigator.vibrate(pattern);
     }
   }, [isEnabled]);

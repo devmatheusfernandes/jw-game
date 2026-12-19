@@ -13,6 +13,8 @@ interface ResultsViewProps {
   currentPlayer?: Player;
 }
 
+const MAX_PER_STEP = 4;
+
 export function ResultsView({ room, currentPlayer }: ResultsViewProps) {
   const router = useRouter();
   const { play } = useSound();
@@ -72,7 +74,7 @@ export function ResultsView({ room, currentPlayer }: ResultsViewProps) {
       key="results"
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col h-full gap-6 items-center justify-center py-8"
+      className="flex flex-col w-full gap-6 items-center py-6 my-auto"
     >
       <div className="text-center space-y-2">
         <motion.div
@@ -93,6 +95,14 @@ export function ResultsView({ room, currentPlayer }: ResultsViewProps) {
       </div>
 
       <div className="w-full max-w-md space-y-4">
+        {currentPlayer && (
+          <div className="flex items-center justify-between rounded-2xl px-4 py-3 bg-blue-600 text-white shadow-lg shadow-blue-600/25">
+            <span className="text-sm font-semibold opacity-90">Sua posição</span>
+            <span className="text-lg font-extrabold">
+              {rankOf(currentPlayer)}º <span className="text-sm font-semibold opacity-80">de {sortedPlayers.length} · {currentPlayer.score} pts</span>
+            </span>
+          </div>
+        )}
         {/* Pódio: cada degrau reúne todos os jogadores com a mesma pontuação */}
         <div className="flex justify-center items-end gap-3 min-h-[200px] mb-8 px-2">
           {visualOrder.map((step) => {
@@ -102,7 +112,7 @@ export function ResultsView({ room, currentPlayer }: ResultsViewProps) {
               <div key={step.place} className="flex flex-col items-center gap-2 min-w-0" style={{ maxWidth: tied ? 200 : 110 }}>
                 {step.place === 1 && <Crown className="w-6 h-6 text-yellow-400 animate-bounce" />}
                 <div className="flex flex-wrap justify-center gap-x-2 gap-y-1">
-                  {step.players.map((pl) => (
+                  {step.players.slice(0, MAX_PER_STEP).map((pl) => (
                     <div key={pl.id} className="flex flex-col items-center w-16">
                       <UserAvatar
                         playerName={pl.name}
@@ -117,6 +127,13 @@ export function ResultsView({ room, currentPlayer }: ResultsViewProps) {
                       </span>
                     </div>
                   ))}
+                  {step.players.length > MAX_PER_STEP && (
+                    <div className="flex flex-col items-center justify-center w-16">
+                      <span className="h-10 w-10 rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-extrabold flex items-center justify-center">
+                        +{step.players.length - MAX_PER_STEP}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {tied && (
                   <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-200">
@@ -141,15 +158,16 @@ export function ResultsView({ room, currentPlayer }: ResultsViewProps) {
 
         {/* List of others */}
         {others.length > 0 && (
-            <div className="bg-white/50 dark:bg-zinc-900/50 rounded-xl p-4 space-y-2 max-h-40 overflow-y-auto">
+            <div className="bg-white/50 dark:bg-zinc-900/50 rounded-xl p-3 space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">Classificação</h3>
                 {others.map((player) => (
-                    <div key={player.id} className="flex items-center justify-between p-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm">
-                        <div className="flex items-center gap-3">
-                            <span className="w-6 text-center text-zinc-400 font-mono text-sm">{rankOf(player)}º</span>
+                    <div key={player.id} className={cn("flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-zinc-800 shadow-sm", player.id === currentPlayer?.id && "ring-2 ring-blue-500")}>
+                        <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-8 shrink-0 text-center text-zinc-400 font-mono text-sm">{rankOf(player)}º</span>
                             <UserAvatar playerName={player.name} className="h-8 w-8" />
-                            <span className="font-medium text-zinc-700 dark:text-zinc-200">{player.name}</span>
+                            <span className="font-medium text-zinc-700 dark:text-zinc-200 truncate">{player.name}</span>
                         </div>
-                        <span className="font-bold text-zinc-500">{player.score} pts</span>
+                        <span className="font-bold text-zinc-500 shrink-0">{player.score} pts</span>
                     </div>
                 ))}
             </div>
@@ -165,7 +183,7 @@ export function ResultsView({ room, currentPlayer }: ResultsViewProps) {
           localStorage.removeItem("jw-game-player-id");
           router.push("/");
         }}
-        className="mt-6 px-8 py-3 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-xl font-bold shadow-lg flex items-center gap-2"
+        className="mt-2 mb-4 px-8 py-3 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-xl font-bold shadow-lg flex items-center gap-2"
       >
         <Home className="w-4 h-4" /> Voltar ao Início
       </motion.button>

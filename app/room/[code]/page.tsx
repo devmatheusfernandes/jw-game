@@ -27,6 +27,7 @@ import { PlayersStatusBar } from "@/components/room/PlayersStatusBar";
 import { SettingsDropdown } from "@/components/ui/SettingsDropdown";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useSound } from "@/hooks/useSound";
+import { Player } from "@/types";
 
 export default function RoomPage() {
   const params = useParams();
@@ -135,6 +136,22 @@ export default function RoomPage() {
       toast.error(err.message || "Erro ao avançar pergunta");
     } finally {
       setAdvancing(false);
+    }
+  };
+
+  const handleKick = async (target: Player) => {
+    if (!playerId || target.id === playerId) return;
+    if (!window.confirm(`Remover ${target.name} da sala?`)) return;
+    try {
+      const res = await fetch("/api/game/kick", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, hostId: playerId, playerId: target.id }),
+      });
+      if (!res.ok) throw new Error();
+      toast.success(`${target.name} foi removido`);
+    } catch {
+      toast.error("Não foi possível remover o jogador");
     }
   };
 
@@ -276,7 +293,7 @@ export default function RoomPage() {
       <main className="flex-1 w-full max-w-3xl mx-auto p-4 flex flex-col justify-center z-10">
         
         {room.status === 'playing' && (
-           <PlayersStatusBar players={room.players} />
+           <PlayersStatusBar players={room.players} hostId={room.hostId} canKick={isHost} onKick={handleKick} />
         )}
 
         <AnimatePresence mode="wait">
@@ -287,6 +304,7 @@ export default function RoomPage() {
                     room={room} 
                     isHost={isHost} 
                     onStartGame={handleStartGame} 
+                    onKick={handleKick}
                 />
             )}
 

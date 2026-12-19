@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Copy, Users, Play, Link2 } from "lucide-react";
-import { Room } from "@/types";
+import { Room, Player } from "@/types";
 import { toast } from "sonner";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 
@@ -11,9 +11,10 @@ interface LobbyViewProps {
   room: Room;
   isHost: boolean;
   onStartGame: () => void;
+  onKick?: (player: Player) => void;
 }
 
-export function LobbyView({ room, isHost, onStartGame }: LobbyViewProps) {
+export function LobbyView({ room, isHost, onStartGame, onKick }: LobbyViewProps) {
   const [copied, setCopied] = useState(false);
 
   const copyToClipboard = () => {
@@ -89,6 +90,15 @@ export function LobbyView({ room, isHost, onStartGame }: LobbyViewProps) {
                             <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 truncate">{player.name}</span>
                             {player.isHost && <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">Anfitrião</span>}
                         </div>
+                        {isHost && player.id !== room.hostId && (
+                            <button
+                                onClick={() => onKick?.(player)}
+                                aria-label={`Remover ${player.name}`}
+                                className="ml-auto h-7 w-7 shrink-0 rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 font-bold active:scale-90"
+                            >
+                                ×
+                            </button>
+                        )}
                     </motion.div>
                 ))}
             </div>

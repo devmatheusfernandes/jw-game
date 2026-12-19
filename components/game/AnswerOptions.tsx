@@ -78,14 +78,14 @@ export function AnswerOptions({
             animate={animateProps}
             whileTap={canClick ? { scale: 0.98 } : {}}
             className={cn(
-              "relative p-4 rounded-2xl border-2 text-left transition-all duration-150 flex items-center justify-between gap-2 h-20 sm:h-24 touch-manipulation",
+              "relative p-4 rounded-2xl border-2 text-left transition-all duration-150 flex items-center justify-between gap-2 min-h-20 sm:min-h-24 h-auto touch-manipulation",
               style
             )}
           >
-            <span className="flex flex-col">
+            <span className="flex flex-col min-w-0 flex-1">
               <span
                 className={cn(
-                  "font-semibold text-lg",
+                  "font-semibold text-base sm:text-lg leading-snug break-words",
                   white ? "text-white" : "text-zinc-700 dark:text-zinc-300"
                 )}
               >

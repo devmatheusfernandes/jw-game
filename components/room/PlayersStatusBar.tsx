@@ -7,9 +7,12 @@ import { motion } from "framer-motion";
 
 interface PlayersStatusBarProps {
   players: Player[];
+  hostId?: string;
+  canKick?: boolean;
+  onKick?: (player: Player) => void;
 }
 
-export function PlayersStatusBar({ players }: PlayersStatusBarProps) {
+export function PlayersStatusBar({ players, hostId, canKick, onKick }: PlayersStatusBarProps) {
   // Ordena os jogadores: primeiro quem já respondeu, depois quem falta (opcional, mas visualmente agradável)
   // Ou mantém a ordem original para não ficar pulando. Manter ordem original é melhor para estabilidade visual.
   // Vamos apenas filtrar os conectados se necessário, mas o tipo Room já deve trazer os relevantes.
@@ -24,7 +27,16 @@ export function PlayersStatusBar({ players }: PlayersStatusBarProps) {
         const hasAnswered = player.currentAnswer !== undefined && player.currentAnswer !== null;
         
         return (
-          <div key={player.id} className="flex flex-col items-center gap-1">
+          <div key={player.id} className="relative flex flex-col items-center gap-1">
+            {canKick && player.id !== hostId && (
+              <button
+                onClick={() => onKick?.(player)}
+                aria-label={`Remover ${player.name}`}
+                className="absolute -top-1 -right-1 z-10 h-5 w-5 rounded-full bg-zinc-900 text-white text-xs leading-none flex items-center justify-center border border-white/30 active:scale-90"
+              >
+                ×
+              </button>
+            )}
             <div className={cn(
               "p-0.5 rounded-full transition-all duration-300",
               hasAnswered 

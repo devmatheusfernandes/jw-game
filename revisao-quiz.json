@@ -1,0 +1,608 @@
+[
+  {
+    "text": "Por que os judeus estavam tão espalhados na época em que Jesus veio à Terra?",
+    "type": "multiple_choice",
+    "options": [
+      "Porque foram exilados de sua terra por nações conquistadoras",
+      "Porque seu sistema de crenças estava dividido em facções",
+      "Porque eram divididos politicamente e leais a Roma",
+      "Porque fugiram da perseguição dos primeiros cristãos"
+    ],
+    "correctAnswer": "Porque foram exilados de sua terra por nações conquistadoras",
+    "timeLimit": 30
+  },
+  {
+    "text": "Os judeus estavam espalhados na época de Jesus porque foram exilados de sua terra por nações conquistadoras.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Os judeus estavam espalhados na época de Jesus porque eram divididos politicamente e leais a Roma.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Quem é “o homem que viola a lei”?",
+    "type": "multiple_choice",
+    "options": [
+      "Satanás, o Diabo",
+      "Todos os líderes religiosos da cristandade como grupo",
+      "Os governantes políticos das nações",
+      "Um único líder religioso, o papa"
+    ],
+    "correctAnswer": "Todos os líderes religiosos da cristandade como grupo",
+    "timeLimit": 30
+  },
+  {
+    "text": "“O homem que viola a lei” representa todos os líderes religiosos da cristandade como grupo.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Quem é o verdadeiro pontífice (Hebreus 4:15)?",
+    "type": "multiple_choice",
+    "options": [
+      "O papa",
+      "O sumo sacerdote Arão",
+      "Jesus Cristo",
+      "O apóstolo Pedro"
+    ],
+    "correctAnswer": "Jesus Cristo",
+    "timeLimit": 30
+  },
+  {
+    "text": "De acordo com a Bíblia, o papa é o verdadeiro pontífice.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Como um marido ou esposa inocente mostra que não perdoou o cônjuge que cometeu adultério? (w00 15/12 28-29)",
+    "type": "multiple_choice",
+    "options": [
+      "Deixando de falar com o cônjuge culpado",
+      "Evitando contar o caso aos anciãos",
+      "Voltando a ter relações sexuais com o cônjuge culpado",
+      "Assinando documentos de divórcio que indicam que concorda com ele, quando o cônjuge é culpado de adultério"
+    ],
+    "correctAnswer": "Assinando documentos de divórcio que indicam que concorda com ele, quando o cônjuge é culpado de adultério",
+    "timeLimit": 40
+  },
+  {
+    "text": "Em alguns lugares, a mulher que contesta o divórcio pode assinar documentos sobre guarda dos filhos e ajuda financeira sem concordar com a ação de divórcio movida pelo marido.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 30
+  },
+  {
+    "text": "Se o marido for culpado de adultério e a esposa assinar documentos cuja fraseologia indica que ela concorda com o divórcio, ela estará indicando que o perdoou.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 30
+  },
+  {
+    "text": "A liberdade bíblica para casar novamente exige que condições?",
+    "type": "multiple_choice",
+    "options": [
+      "Imoralidade sexual, rejeição e divórcio finalizado",
+      "Apenas a separação do casal",
+      "Somente o divórcio finalizado",
+      "Perdão e reconciliação entre os cônjuges"
+    ],
+    "correctAnswer": "Imoralidade sexual, rejeição e divórcio finalizado",
+    "timeLimit": 30
+  },
+  {
+    "text": "Para ter liberdade bíblica de casar novamente, basta que o casal esteja separado.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "O que é o “dom” de ser solteiro?",
+    "type": "multiple_choice",
+    "options": [
+      "Não sentir nenhum desejo de casar",
+      "Dedicar tempo e energia em prol do Reino de Jeová, doando-se de forma abnegada",
+      "Ter mais tempo para lazer e descanso",
+      "Ser dispensado de certas responsabilidades congregacionais"
+    ],
+    "correctAnswer": "Dedicar tempo e energia em prol do Reino de Jeová, doando-se de forma abnegada",
+    "timeLimit": 30
+  },
+  {
+    "text": "O “dom” de ser solteiro envolve se doar de forma abnegada em prol do Reino de Jeová.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Qual destas é uma vantagem que os irmãos solteiros costumam ter?",
+    "type": "multiple_choice",
+    "options": [
+      "Não precisar cumprir designações",
+      "Ficar dispensado de se preparar para as reuniões",
+      "Mais tempo e liberdade pessoal para fazer mais no ministério",
+      "Ter menos necessidade de amizade com Jeová"
+    ],
+    "correctAnswer": "Mais tempo e liberdade pessoal para fazer mais no ministério",
+    "timeLimit": 30
+  },
+  {
+    "text": "Os irmãos solteiros podem aceitar designações no serviço a Jeová que talvez não estejam ao alcance de uma pessoa casada.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Por serem solteiros, os irmãos têm menos chance de demonstrar amor aos outros.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Qual é o foco atual do treinamento de Gileade?",
+    "type": "multiple_choice",
+    "options": [
+      "Enviar missionários apenas a territórios nunca alcançados",
+      "Treinar irmãos para traduzir publicações",
+      "Formar novos superintendentes de filial",
+      "Dar força e estabilidade à obra mundial"
+    ],
+    "correctAnswer": "Dar força e estabilidade à obra mundial",
+    "timeLimit": 30
+  },
+  {
+    "text": "O foco atual do treinamento de Gileade é dar força e estabilidade à obra mundial.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "A Inquisição foi um tribunal criado por quem para combater a heresia?",
+    "type": "multiple_choice",
+    "options": [
+      "Pela Igreja Católica",
+      "Pelo Concílio de Nicéia",
+      "Pelo Império Romano pagão",
+      "Pelos reformadores protestantes"
+    ],
+    "correctAnswer": "Pela Igreja Católica",
+    "timeLimit": 30
+  },
+  {
+    "text": "A Inquisição foi um tribunal criado pelo Concílio de Nicéia para acabar com a heresia.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Qual afirmação sobre a Reforma está correta?",
+    "type": "multiple_choice",
+    "options": [
+      "Ela restaurou a adoração pura",
+      "Ela não foi a restauração da adoração pura",
+      "Ela unificou todas as religiões da cristandade",
+      "Ela eliminou o ensino da alma imortal"
+    ],
+    "correctAnswer": "Ela não foi a restauração da adoração pura",
+    "timeLimit": 30
+  },
+  {
+    "text": "A Reforma foi a restauração da adoração pura.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "O que indicam os números ordinais?",
+    "type": "multiple_choice",
+    "options": [
+      "Quantidade",
+      "Números inteiros",
+      "Ordem (1º, 2º, 3º…)",
+      "Frações"
+    ],
+    "correctAnswer": "Ordem (1º, 2º, 3º…)",
+    "timeLimit": 30
+  },
+  {
+    "text": "Os números cardinais indicam inteiros e quantidade.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Os números ordinais indicam quantidade.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Qual é a data fundamental das Escrituras Hebraicas?",
+    "type": "multiple_choice",
+    "options": [
+      "607 AEC, destruição de Jerusalém",
+      "1914 EC, fim dos Tempos dos Gentios",
+      "29 EC, batismo de Jesus",
+      "539 AEC, queda de Babilônia"
+    ],
+    "correctAnswer": "539 AEC, queda de Babilônia",
+    "timeLimit": 30
+  },
+  {
+    "text": "A data fundamental das Escrituras Hebraicas é 539 AEC, a queda de Babilônia.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Em que ano Tibério começou a reinar, data fundamental das Escrituras Gregas?",
+    "type": "multiple_choice",
+    "options": [
+      "14 EC",
+      "29 EC",
+      "33 EC",
+      "539 AEC"
+    ],
+    "correctAnswer": "14 EC",
+    "timeLimit": 30
+  },
+  {
+    "text": "Calculamos 29 EC para o batismo de Cristo a partir do início do reinado de Tibério, em 14 EC.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "O que torna uma data “fundamental”?",
+    "type": "multiple_choice",
+    "options": [
+      "É aceita apenas pelas Testemunhas de Jeová",
+      "É amplamente aceita secularmente e se relaciona a um evento específico importante na Bíblia",
+      "Aparece somente em fontes seculares, sem ligação com a Bíblia",
+      "É uma data profética ainda não cumprida"
+    ],
+    "correctAnswer": "É amplamente aceita secularmente e se relaciona a um evento específico importante na Bíblia",
+    "timeLimit": 30
+  },
+  {
+    "text": "Por que devemos orar pedindo coragem para realizar nosso ministério?",
+    "type": "multiple_choice",
+    "options": [
+      "Porque a coragem vem apenas com a experiência",
+      "Porque a oração dispensa o esforço pessoal",
+      "Porque não basta confiar em nós mesmos ou ter determinação; precisamos de forças de Jeová",
+      "Porque a determinação humana é suficiente se for forte"
+    ],
+    "correctAnswer": "Porque não basta confiar em nós mesmos ou ter determinação; precisamos de forças de Jeová",
+    "timeLimit": 30
+  },
+  {
+    "text": "Para cumprir nossa comissão de pregar, basta confiar em nós mesmos e ter determinação.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Em contraste com os humanos, o que Jeová pode fazer segundo 2 Pedro 1:20, 21?",
+    "type": "multiple_choice",
+    "options": [
+      "Prever o futuro com base em tendências",
+      "Apenas esperar que as coisas aconteçam",
+      "Usar pesquisa científica para fazer predições",
+      "Prever como nações e pessoas vão agir e conduzir as coisas para cumprir sua palavra"
+    ],
+    "correctAnswer": "Prever como nações e pessoas vão agir e conduzir as coisas para cumprir sua palavra",
+    "timeLimit": 30
+  },
+  {
+    "text": "Os humanos baseiam suas predições em pesquisa científica, meios sobrenaturais ou tendências.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Jeová apenas prevê os eventos, sem agir para garantir que sua palavra se cumpra.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Quando e em que circunstâncias Ezequiel começou como profeta?",
+    "type": "multiple_choice",
+    "options": [
+      "Em 613 AEC, quando era cativo em Babilônia",
+      "Em 607 AEC, durante a destruição de Jerusalém",
+      "Em 613 AEC, quando era sacerdote no templo de Jerusalém",
+      "Em 539 AEC, depois da queda de Babilônia"
+    ],
+    "correctAnswer": "Em 613 AEC, quando era cativo em Babilônia",
+    "timeLimit": 30
+  },
+  {
+    "text": "Ezequiel começou como profeta em 613 AEC, quando era cativo em Babilônia.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "O que as quatro faces das criaturas viventes representam, vistas como um todo?",
+    "type": "multiple_choice",
+    "options": [
+      "Os quatro evangelhos",
+      "Todas as qualidades de Jeová",
+      "As quatro nações que dominaram Israel",
+      "Os quatro tipos de anjos"
+    ],
+    "correctAnswer": "Todas as qualidades de Jeová",
+    "timeLimit": 30
+  },
+  {
+    "text": "As quatro faces das criaturas viventes destacam a grandiosidade do poder e da glória de Jeová.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "As quatro faces das criaturas viventes representam apenas o poder de Jeová.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "O que o carro celestial representa?",
+    "type": "multiple_choice",
+    "options": [
+      "A nação de Israel restaurada",
+      "O Império Babilônico",
+      "A parte celestial da organização de Jeová",
+      "O exército dos anjos caídos"
+    ],
+    "correctAnswer": "A parte celestial da organização de Jeová",
+    "timeLimit": 30
+  },
+  {
+    "text": "O carro celestial representa a parte celestial da organização de Jeová, composta por anjos fiéis.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Quais palavras hebraica e grega indicam o princípio de “vida”?",
+    "type": "multiple_choice",
+    "options": [
+      "Néfesh (hebraico) e psykhé (grego)",
+      "Néfesh (hebraico) e zoé (grego)",
+      "Hhaiyim (hebraico) e psykhé (grego)",
+      "Hhaiyim (hebraico) e zoé (grego)"
+    ],
+    "correctAnswer": "Hhaiyim (hebraico) e zoé (grego)",
+    "timeLimit": 30
+  },
+  {
+    "text": "Néfesh em hebraico e psykhé em grego são traduzidas por “alma” e se referem a algo palpável e visível.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "As palavras néfesh e psykhé indicam o princípio de vida, algo impessoal e incorpóreo.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Imortalidade é uma qualidade de quê?",
+    "type": "multiple_choice",
+    "options": [
+      "De vida (indestrutível, sem fim)",
+      "De corpo (não se decompõe)",
+      "De alma (nunca ocupa um corpo)",
+      "De espírito (invisível)"
+    ],
+    "correctAnswer": "De vida (indestrutível, sem fim)",
+    "timeLimit": 30
+  },
+  {
+    "text": "Imperecibilidade é uma qualidade de quê?",
+    "type": "multiple_choice",
+    "options": [
+      "De vida (indestrutível, sem fim)",
+      "De corpo (não se decompõe)",
+      "De alma (sempre consciente)",
+      "De nome (nunca é esquecido)"
+    ],
+    "correctAnswer": "De corpo (não se decompõe)",
+    "timeLimit": 30
+  },
+  {
+    "text": "Imortalidade é a qualidade do corpo que não se decompõe.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "O que é descrito em Ezequiel 17:1-4?",
+    "type": "multiple_choice",
+    "options": [
+      "Zedequias procura ajuda do Egito, mas não consegue",
+      "O rei Zedequias é removido e o direito de governar é dado a Jesus Cristo",
+      "Babilônia substitui o rei Joaquim por Zedequias",
+      "Os israelitas voltam a Jerusalém em 537 AEC para reconstruir o templo e adorar a Jeová unidos"
+    ],
+    "correctAnswer": "Babilônia substitui o rei Joaquim por Zedequias",
+    "timeLimit": 40
+  },
+  {
+    "text": "O que é descrito em Ezequiel 17:13-16?",
+    "type": "multiple_choice",
+    "options": [
+      "Jesus é empossado por Jeová como Rei no monte Sião celestial",
+      "Jeová recompensa o rei Nabucodonosor dando-lhe o Egito como despojo",
+      "Babilônia substitui o rei Joaquim por Zedequias",
+      "Zedequias procura ajuda do Egito, mas não consegue"
+    ],
+    "correctAnswer": "Zedequias procura ajuda do Egito, mas não consegue",
+    "timeLimit": 40
+  },
+  {
+    "text": "O que é descrito em Ezequiel 17:22-24?",
+    "type": "multiple_choice",
+    "options": [
+      "Jesus é empossado por Jeová como Rei no monte Sião celestial",
+      "O rei Zedequias é removido e o direito de governar é dado a Jesus Cristo",
+      "Os israelitas voltam a Jerusalém em 537 AEC para reconstruir o templo e adorar a Jeová unidos",
+      "Zedequias procura ajuda do Egito, mas não consegue"
+    ],
+    "correctAnswer": "Jesus é empossado por Jeová como Rei no monte Sião celestial",
+    "timeLimit": 40
+  },
+  {
+    "text": "O que é descrito em Ezequiel 21:25-27?",
+    "type": "multiple_choice",
+    "options": [
+      "Jeová recompensa o rei Nabucodonosor dando-lhe o Egito como despojo",
+      "O rei Zedequias é removido e o direito de governar é dado a Jesus Cristo",
+      "Babilônia substitui o rei Joaquim por Zedequias",
+      "Jesus é empossado por Jeová como Rei no monte Sião celestial"
+    ],
+    "correctAnswer": "O rei Zedequias é removido e o direito de governar é dado a Jesus Cristo",
+    "timeLimit": 40
+  },
+  {
+    "text": "O que é descrito em Ezequiel 29:18-20?",
+    "type": "multiple_choice",
+    "options": [
+      "Os israelitas voltam a Jerusalém em 537 AEC para reconstruir o templo e adorar a Jeová unidos",
+      "Zedequias procura ajuda do Egito, mas não consegue",
+      "Jeová recompensa o rei Nabucodonosor dando-lhe o Egito como despojo",
+      "O rei Zedequias é removido e o direito de governar é dado a Jesus Cristo"
+    ],
+    "correctAnswer": "Jeová recompensa o rei Nabucodonosor dando-lhe o Egito como despojo",
+    "timeLimit": 40
+  },
+  {
+    "text": "O que é descrito em Ezequiel 37:15-17?",
+    "type": "multiple_choice",
+    "options": [
+      "Babilônia substitui o rei Joaquim por Zedequias",
+      "Jesus é empossado por Jeová como Rei no monte Sião celestial",
+      "Jeová recompensa o rei Nabucodonosor dando-lhe o Egito como despojo",
+      "Os israelitas voltam a Jerusalém em 537 AEC para reconstruir o templo e adorar a Jeová unidos"
+    ],
+    "correctAnswer": "Os israelitas voltam a Jerusalém em 537 AEC para reconstruir o templo e adorar a Jeová unidos",
+    "timeLimit": 40
+  },
+  {
+    "text": "Em Ezequiel 17:1-4, Babilônia substitui o rei Joaquim por Zedequias.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Em Ezequiel 17:13-16, Zedequias procura ajuda do Egito e a consegue.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Em Ezequiel 17:22-24, Jesus é empossado por Jeová como Rei no monte Sião celestial.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Em Ezequiel 21:25-27, o rei Zedequias é confirmado no trono por Jeová.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Em Ezequiel 29:18-20, Jeová recompensa Nabucodonosor dando-lhe o Egito como despojo.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Em Ezequiel 37:15-17, os israelitas continuam para sempre exilados em Babilônia.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "De acordo com Deuteronômio 18:10-12, como Jeová encara as práticas ligadas ao ocultismo?",
+    "type": "multiple_choice",
+    "options": [
+      "Ele as condena; quem as pratica é detestável a Jeová",
+      "Ele aprova se forem usadas para tratamento médico",
+      "Ele considera aceitáveis desde que não envolvam o horóscopo",
+      "Ele incentiva como forma de predição do futuro"
+    ],
+    "correctAnswer": "Ele as condena; quem as pratica é detestável a Jeová",
+    "timeLimit": 30
+  },
+  {
+    "text": "Qual destas é uma prática ligada ao ocultismo, condenada em Deuteronômio 18:10-12?",
+    "type": "multiple_choice",
+    "options": [
+      "Orar a Jeová",
+      "Adivinhação, como tarô ou bola de cristal",
+      "Estudar a Bíblia",
+      "Pregar de casa em casa"
+    ],
+    "correctAnswer": "Adivinhação, como tarô ou bola de cristal",
+    "timeLimit": 30
+  },
+  {
+    "text": "Horóscopo, tarô e bola de cristal são práticas ligadas ao ocultismo.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "Jeová aprova o uso de horóscopo e tarô, desde que não sejam levados a sério.",
+    "type": "true_false",
+    "correctAnswer": false,
+    "timeLimit": 20
+  },
+  {
+    "text": "Como meditar na bondade de Jeová pode melhorar nosso ministério?",
+    "type": "multiple_choice",
+    "options": [
+      "Ficamos dispensados de nos preparar",
+      "Passamos a pregar apenas para pessoas receptivas",
+      "Ficamos mais motivados a falar sobre ele sempre que tivermos chance",
+      "Deixamos de sentir medo para sempre"
+    ],
+    "correctAnswer": "Ficamos mais motivados a falar sobre ele sempre que tivermos chance",
+    "timeLimit": 30
+  },
+  {
+    "text": "Quando meditamos nas bênçãos que vêm de Jeová, ficamos mais motivados a falar sobre ele.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  },
+  {
+    "text": "O que o interesse de Sofonias em Josias ilustra?",
+    "type": "multiple_choice",
+    "options": [
+      "O poder dos reis sobre os profetas",
+      "A importância de ter um rei justo",
+      "O cuidado de Jeová apenas com os idosos",
+      "O interesse de Jeová nos jovens"
+    ],
+    "correctAnswer": "O interesse de Jeová nos jovens",
+    "timeLimit": 30
+  },
+  {
+    "text": "O interesse de Sofonias em Josias ilustra o interesse de Jeová nos jovens.",
+    "type": "true_false",
+    "correctAnswer": true,
+    "timeLimit": 20
+  }
+]
